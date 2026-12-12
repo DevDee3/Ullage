@@ -93,17 +93,18 @@ pre { background:var(--ink); color:#f3f0fb; border-radius:10px; padding:.9rem 1r
   .brand { font-size:1.2rem; }
   .top nav { width:100%; justify-content:space-between; gap:.25rem; }
   .top nav a { font-size:.74rem; padding:.3rem .4rem; }
-  .yard { height:auto; min-height:calc(100dvh - 6.2rem); }
+  .yard { height:calc(100dvh - 6.2rem); min-height:0; }
   .meter { position:static; display:flex; justify-content:flex-end; align-items:baseline; gap:.5rem; padding:0 .75rem; }
   .meter strong { display:inline; }
-  .yard-view { display:flex; flex:0 0 clamp(19rem,72vw,28rem); flex-direction:column; }
+  .yard-view { display:flex; flex:1 1 auto; min-height:0; flex-direction:column; }
   .yard-view svg { position:static; order:2; flex:1; min-height:0; aspect-ratio:960 / 560; }
-  .dock { grid-template-columns:1fr; gap:.6rem; padding-bottom:.6rem; }
-  .card { min-height:5.4rem; padding:.45rem .75rem; }
-  .card h2 { font-size:1rem; }
-  .dispatch { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; }
-  .dispatch button { padding:.4rem .5rem; font-size:.8rem; }
-  .dispatch .refill { font-size:.8rem; }
+  .dock { flex:0 0 auto; grid-template-columns:1fr; gap:.6rem; padding:.5rem .75rem .7rem; }
+  .card { min-height:5.25rem; padding:.5rem .8rem; }
+  .card h2 { font-size:1.05rem; }
+  .card p { font-size:.92rem; }
+  .dispatch { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; }
+  .dispatch button { padding:.5rem .58rem; font-size:.84rem; }
+  .dispatch .refill { font-size:.82rem; }
   .board li { grid-template-columns:2.6rem minmax(0,1fr); }
   .board code { grid-column:2; grid-row:auto; }
   .tour-map { aspect-ratio:1.35; }

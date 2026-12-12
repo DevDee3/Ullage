@@ -51,11 +51,14 @@ export function Yard() {
       if (!el) return;
       const { width, height } = el.getBoundingClientRect();
       const ratio = width / Math.max(1, height), narrow = width < 700; // phones get a closer camera
-      const aim = narrow ? Math.max(-215, Math.min(-45, s.x === null ? -45 : P(s.x + 1.6, 4.6)[0])) : -20;
+      // Keep the mobile camera stable and wide enough to show the gate,
+      // tank, road and surrounding depot together. The close-up camera from
+      // the original slice cropped the environment on narrow screens.
+      const aim = narrow ? -45 : -20;
       s.focus += (aim - s.focus) * (calm ? 1 : 0.08);
       s.shown += (s.level - s.shown) * (calm ? 1 : 0.07);
-      const w = narrow ? 470 : Math.max(1040, 600 * ratio), h = w / ratio;
-      el.setAttribute("viewBox", `${s.focus - w / 2} ${(narrow ? 75 : 85) - h / 2} ${w} ${h}`);
+      const w = narrow ? Math.max(980, 760 * ratio) : Math.max(1040, 600 * ratio), h = w / ratio;
+      el.setAttribute("viewBox", `${s.focus - w / 2} ${(narrow ? 55 : 85) - h / 2} ${w} ${h}`);
       el.innerHTML = markup(s, now);
       frame = requestAnimationFrame(loop);
     };
