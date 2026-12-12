@@ -1,0 +1,15 @@
+import type { Request, Tank, Verdict } from "./rules";
+export const RULES: { rule: string; stops: string; verdict: Verdict }[] = [
+  { rule: "The sponsor is open", stops: "A paused tank", verdict: "Paused" }, { rule: "The sender is activated", stops: "An unknown sender", verdict: "NotActivated" }, { rule: "The call is on the list", stops: "An unapproved target or function", verdict: "TargetNotAllowed" }, { rule: "Value is within the cap", stops: "A call carrying too much value", verdict: "ValueTooHigh" }, { rule: "Gas limit is within bounds", stops: "Zero or excessive gas", verdict: "GasLimitInvalid" }, { rule: "Gas price is within bounds", stops: "Zero or excessive gas price", verdict: "GasPriceInvalid" }, { rule: "The sender has allowance", stops: "A sender over their lifetime allowance", verdict: "AllowanceExceeded" }, { rule: "The tank has room", stops: "A tank with no remaining capacity", verdict: "TankDry" },
+];
+export type Truck = { id: string; button: string; label: string; cab: string; cargo: boolean; withinRules: boolean; how: string; build: (tank: Tank) => Request };
+const request = (sender: string, patch: Partial<Request> = {}): Request => ({ sender, target: "A99", selector: "11223344", value: 0n, gasLimit: 70n, gasPrice: 8n, ...patch });
+export const TRUCKS: Truck[] = [
+  { id: "good", button: "Clean delivery", label: "CLEAN", cab: "#35d07f", cargo: true, withinRules: true, how: "Activated sender, approved call, sensible gas.", build: () => request("1") },
+  { id: "heavy", button: "Heavy load", label: "HEAVY", cab: "#ffd84d", cargo: true, withinRules: false, how: "This delivery carries more value than the sponsor allows.", build: () => request("1", { value: 3n }) },
+  { id: "stranger", button: "Stranger", label: "STRANGER", cab: "#7a6ff0", cargo: false, withinRules: false, how: "This sender has not been activated.", build: () => request("4") },
+  { id: "speed", button: "Speed demon", label: "SPEED", cab: "#ff5a36", cargo: false, withinRules: false, how: "This truck asks for an invalid gas limit.", build: () => request("2", { gasLimit: 101n }) },
+];
+export const freshTank = (): Tank => ({ limits: { maxGasLimit: 100n, maxGasPrice: 10n, maxValue: 2n, userAllowance: 2500n, tankCapacity: 6000n }, paused: false, ullage: 0n, activated: ["1", "2", "3"], drawn: {}, allowed: ["A99:11223344"] });
+export const phrs = (value: bigint, decimals = 2) => { const scale = 10n ** BigInt(decimals); const whole = value / scale; const fraction = (value % scale).toString().padStart(decimals, "0"); return decimals ? `${whole}.${fraction}` : whole.toString(); };
+export const refusalOf = (v: Verdict) => ({ Paused: "The sponsor is paused.", NotActivated: "That sender is not activated.", TargetNotAllowed: "That call is not on the allowlist.", ValueTooHigh: "The value is over the cap.", GasLimitInvalid: "The gas limit is outside the bound.", GasPriceInvalid: "The gas price is outside the bound.", AllowanceExceeded: "That sender has used its allowance.", TankDry: "There is not enough room in the tank.", Paid: "All rules passed." }[v]);
