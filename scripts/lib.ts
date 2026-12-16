@@ -28,10 +28,14 @@ export const publicClient = createPublicClient({ chain, transport: http(RPC_URL)
 
 export type Who = "A" | "B" | "C";
 
-export function account(who: Who) {
+export function privateKey(who: Who): Hex {
   const key = process.env[`PRIVATE_KEY_${who}`];
   if (!key) throw new Error(`PRIVATE_KEY_${who} is missing from .env`);
-  return privateKeyToAccount((key.startsWith("0x") ? key : `0x${key}`) as Hex);
+  return (key.startsWith("0x") ? key : `0x${key}`) as Hex;
+}
+
+export function account(who: Who) {
+  return privateKeyToAccount(privateKey(who));
 }
 
 export function wallet(who: Who) {

@@ -20,17 +20,29 @@ Use a dedicated RPC (Alchemy or ZAN) in `RPC_URL`; the public one is rate limite
 | 1 | `npm run deploy` | Deploys Counter and UllageSponsor, allows `Counter.press()`, funds the sponsor through the SponsorRegistry (`FUND_PHRS`, default 20). Owner is account C unless `OWNER=A` or `B`. Writes `../evidence/deployment.json`. |
 | 2 | `npm run activate` | Accounts A and B each call `activate()` once, paying their own gas. |
 | 3 | `npm run probe` | Simulates ten attacks from the claimed sender and writes `../evidence/probe.md`. Read-only. |
-| 4 | `npm run send` | Sends real sponsored (type 0x53) transactions. **Not implemented yet.** |
+| 4 | `npm run send` | Preflights and sends a real sponsored (type 0x53) `Counter.press()` transaction from account A (or `SENDER=B`). |
 
 ## What is not done
 
-`send0x53.ts` is a stub. The 14-field layout of the 0x53 transaction and its signing preimage are not in any
-official source I could read, and a wrong guess fails silently. Fill it in from the Pharos Quickstart, then
-record hashes in `../evidence/sponsored.md`. Boundary A and B evidence and the Account B control need those
-real transactions; the probe only shows the rules run on-chain.
+`send0x53.ts` now implements the 14-field transaction: the sender signs
+`keccak256(0x53 || rlp(first 11 fields))`, and the raw transaction is broadcast with the sponsor as `payer`.
+It runs the sponsor's `inspect` preflight first and records the transaction hash in `../evidence/sponsored.md`.
+The probe remains read-only and is useful for refusals; it is not a replacement for a successful sponsored send.
 
 ## Unconfirmed
 
-- The funding call is `lockFor(address)` on the registry, taken from public write-ups. If it differs, edit `registryAbi` in `lib.ts`.
-- If the first sponsored test is refused with `SenderMismatch`, the node does not call `willPay` from the sender. Call `setBindSender(false)` on the sponsor.
-- The registry may also need `setVaultMaxGasPrice`; check the Quickstart.
+- The funding call is `lockFor(address)` on the registry and must be confirmed against the deployed registry before funding a new sponsor.
+- If a live send is refused because the registry vault gas-price cap is zero or too low, the registry must be configured by the platform before a custom payer can be used.
+- The sender must be activated first, and the sponsor's `maxGasPrice` must cover the current `GAS_PRICE_GWEI` (or the value supplied in `.env`).
+
+## Sending
+
+```bash
+npm install
+npm run check-encoding
+npm run send                 # account A
+SENDER=B npm run send       # account B
+```
+
+Optional `.env` overrides are `GAS_LIMIT`, `GAS_PRICE_GWEI`, and `PRIORITY_GWEI`.
+The command reads `PRIVATE_KEY_A` or `PRIVATE_KEY_B`, signs only in memory, and never writes keys to evidence.

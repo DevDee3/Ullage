@@ -6,7 +6,7 @@ Ullage is a bounded gas sponsor built for Build Gasless on Pharos. Sponsorship i
 
 The `app/` frontend is deployment-ready as a static simulation. It builds successfully, all current routes prerender, and it requires no frontend environment variables.
 
-The live sponsorship flow is not complete yet. The type `0x53` sponsored-transaction sender is still a deliberate stub, and the app does not connect a wallet or read a deployed sponsor. The Yard is therefore an explorable model of the rules, not a live funding interface.
+The live sponsorship flow is wired through the `scripts/` package. It deploys and funds a sponsor, activates senders, preflights the rules, signs Pharos type `0x53` transactions locally, broadcasts them, and records non-secret evidence. The `app/` Yard remains an explorable simulation; it does not hold keys or send transactions from the browser.
 
 ## Repository overview
 
@@ -162,7 +162,7 @@ The workflow is:
 1. `deploy` deploys the demo destination and sponsor, configures the allowed call, funds the sponsor through the assumed registry flow, and writes deployment data under `evidence/`.
 2. `activate` activates accounts A and B.
 3. `probe` performs read-only attack simulations from the claimed sender and writes a probe report.
-4. `send` is not complete. `send0x53.ts` remains a stub until the Pharos transaction field layout and signing preimage are confirmed.
+4. `send` signs and broadcasts a real type `0x53` transaction after an on-chain sponsor preflight.
 
 The probe shows that rules execute on-chain through read-only calls. It does not prove that a real sponsored transaction was accepted. Real sponsored transaction hashes, sender-control tests, and boundary evidence are still required for a live-service claim.
 
@@ -192,7 +192,7 @@ Ullage/
 ├─ contracts/
 │  ├─ src/              # TankRules, Pharos adapter, demo destination
 │  └─ test/             # attack, invariant, harness, and parity tests
-├─ scripts/             # deploy, activate, probe, sponsored-tx stub
+├─ scripts/             # deploy, activate, probe, and live sponsored-tx sender
 ├─ evidence/            # generated run artifacts
 ├─ .env.example         # environment variable template
 ├─ LICENSE              # MIT license
