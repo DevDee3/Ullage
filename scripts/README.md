@@ -34,6 +34,7 @@ The probe remains read-only and is useful for refusals; it is not a replacement 
 - The funding call is `lockFor(address)` on the registry and must be confirmed against the deployed registry before funding a new sponsor.
 - If a live send is refused because the registry vault gas-price cap is zero or too low, the registry must be configured by the platform before a custom payer can be used.
 - The sender must be activated first, and the sponsor's `maxGasPrice` must cover the current `GAS_PRICE_GWEI` (or the value supplied in `.env`).
+- On the current Atlantic deployment, `maxGasPriceOf(sponsor)` returned `0`; a registry/operator change is required before a newly funded custom sponsor can accept live type-`0x53` transactions.
 
 ## Sending
 

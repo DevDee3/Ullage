@@ -1,0 +1,16 @@
+{
+  "chainId": 688689,
+  "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+  "sponsor": "0x453ade323252d7ec5f26c2c1cc8030444fc83b31",
+  "counter": "0x36b7610e981f47bf8e00b152a44b34823ea885ce",
+  "owner": "0x314909b731D4e91AF73f677251A54b8bC81D1511",
+  "txs": {
+    "deployCounter": "0x58883dd2fd2a19b1b1e7df0b75838da1b3411cdd331eb1c3d3d772f417d9eb73",
+    "deploySponsor": "0xc42f76575bf929a88f70c14537f9837d6838ff5180e3ab56d1c0ad849b45dd55",
+    "allowPress": "0x143e3eb707a1f38646b4bd39bf753f6494cc4b4850f0c26e6a1f44ce630dbc2b",
+    "lockFor": "0xb9b89d6c9eb7832c27ff9a0a145988763a28f55216854080a4cc1a0f14f1bfd2",
+    "activateA": "0x18356a72cdf15c578a8ecb539ab1670ab10fa77a73de8ff395fcc57231e24436",
+    "activateB": "0xd469f625cc0c33df9ff9f3aba7b594f0b9883bf4d11efccd89ff239f50fa9ee1"
+  },
+  "deployedAt": "2026-12-17T20:47:02.264Z"
+}

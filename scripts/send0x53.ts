@@ -16,8 +16,11 @@ async function main() {
   if (deployment.chainId !== chain.id) throw new Error(`Deployment is for chain ${deployment.chainId}, not ${chain.id}`);
 
   const data = encodeFunctionData({ abi: counterAbi, functionName: "press" });
-  const gasPrice = process.env.GAS_PRICE_GWEI ? parseGwei(process.env.GAS_PRICE_GWEI) : await publicClient.getGasPrice();
-  const priority = process.env.PRIORITY_GWEI ? parseGwei(process.env.PRIORITY_GWEI) : parseGwei("1");
+  const latestBlock = await publicClient.getBlock({ blockTag: "latest" });
+  const gasPrice = process.env.GAS_PRICE_GWEI
+    ? parseGwei(process.env.GAS_PRICE_GWEI)
+    : (latestBlock.baseFeePerGas ?? await publicClient.getGasPrice());
+  const priority = process.env.PRIORITY_GWEI ? parseGwei(process.env.PRIORITY_GWEI) : 0n;
   const maxPriorityFeePerGas = priority > gasPrice ? gasPrice : priority;
   const estimated = await publicClient.estimateGas({ account: sender.address, to: deployment.counter, data });
   const gasLimit = process.env.GAS_LIMIT ? BigInt(process.env.GAS_LIMIT) : estimated * 12n / 10n + 10_000n;
@@ -40,6 +43,8 @@ async function main() {
 
   const signed = await signSponsoredTx(fields, privateKey(senderWho)); // private key remains local
   if (signed.sender.toLowerCase() !== sender.address.toLowerCase()) throw new Error("sender signature recovery mismatch");
+  if (process.env.PRINT_RAW === "1") console.log(`Raw: ${signed.raw}`);
+  if (process.env.NO_BROADCAST === "1") return;
   console.log(`Sender ${senderWho}: ${sender.address}`);
   console.log(`Payer: ${deployment.sponsor}`);
   console.log(`Gas: ${gasLimit} at ${formatGwei(gasPrice)} gwei; nonce ${nonce}`);
@@ -63,4 +68,9 @@ async function main() {
   console.log(`Wrote evidence/sponsored.md (sender paid 0 gas if the Pharos receipt shows the sponsor payer).`);
 }
 
-main().catch((error) => { console.error(error.shortMessage ?? error.message ?? error); process.exit(1); });
+main().catch((error) => {
+  console.error(error.shortMessage ?? error.message ?? error);
+  if (error.details) console.error(`RPC details: ${error.details}`);
+  if (error.cause?.details) console.error(`RPC cause: ${error.cause.details}`);
+  process.exit(1);
+});

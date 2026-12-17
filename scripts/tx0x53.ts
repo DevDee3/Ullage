@@ -33,7 +33,7 @@ export type SignedSponsoredTx = SponsoredTxFields & {
 const U64_MAX = (1n << 64n) - 1n;
 
 function rlpInt(value: bigint): Hex {
-  if (value < 0n || value > U64_MAX) throw new Error("integer must fit uint64");
+  if (value < 0n) throw new Error("negative integer");
   if (value === 0n) return "0x";
   const hex = value.toString(16);
   return `0x${hex.length % 2 ? `0${hex}` : hex}`;
@@ -52,13 +52,17 @@ function unsignedFields(f: SponsoredTxFields) {
 }
 
 export function senderDigest(f: SponsoredTxFields): Hex {
+  for (const value of [f.chainId, f.nonce, f.maxPriorityFeePerGas, f.maxFeePerGas, f.gasLimit]) {
+    if (value < 0n || value > U64_MAX) throw new Error("transaction field must fit uint64");
+  }
+  if (f.maxFeePerGas < f.maxPriorityFeePerGas) throw new Error("maxFeePerGas must be at least maxPriorityFeePerGas");
   return keccak256(concatHex([TX_TYPE, toRlp(unsignedFields(f) as never)]));
 }
 
 function serialize(f: SponsoredTxFields, yParity: 0 | 1, r: Hex, s: Hex): Hex {
   return concatHex([
     TX_TYPE,
-    toRlp([...unsignedFields(f), rlpInt(BigInt(yParity)), toHex(hexToBigInt(r), { size: 32 }), toHex(hexToBigInt(s), { size: 32 })] as never),
+    toRlp([...unsignedFields(f), rlpInt(BigInt(yParity)), rlpInt(hexToBigInt(r)), rlpInt(hexToBigInt(s))] as never),
   ]);
 }
 

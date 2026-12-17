@@ -6,7 +6,7 @@ Ullage is a bounded gas sponsor built for Build Gasless on Pharos. Sponsorship i
 
 The `app/` frontend is deployment-ready as a static simulation. It builds successfully, all current routes prerender, and it requires no frontend environment variables.
 
-The live sponsorship flow is wired through the `scripts/` package. It deploys and funds a sponsor, activates senders, preflights the rules, signs Pharos type `0x53` transactions locally, broadcasts them, and records non-secret evidence. The `app/` Yard remains an explorable simulation; it does not hold keys or send transactions from the browser.
+The live sponsorship flow is wired through the `scripts/` package. It deploys and funds a sponsor, activates senders, preflights the rules, signs Pharos type `0x53` transactions locally, broadcasts them, and records non-secret evidence. The current Atlantic registry vault for a newly deployed sponsor reports a zero gas-price cap, so live sponsored execution remains blocked until that platform setting is raised. The `app/` Yard remains an explorable simulation; it does not hold keys or send transactions from the browser.
 
 ## Repository overview
 
